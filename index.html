@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040f23">
+<title>圣诞树下 · Merry Christmas</title>
+<meta name="description" content="点亮圣诞树，挂上照片，摘一颗藏着英文祝福的平安果。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<defs>
+ <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="13.5" height="14" rx="3"/><path d="m15.5 10 5-3.2q1.5-1 1.5.8v8.8q0 1.8-1.5.8l-5-3.2Z"/></symbol>
+ <symbol id="picture" viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="18" rx="3"/><circle cx="8.2" cy="8.6" r="1.7"/><path d="m3 17 4-4 4 4 5-6 5 5"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+ <symbol id="snowflake" viewBox="0 0 24 24"><path d="M12 2v20m-3-18 3 3 3-3m0 16-3-3-3 3M3.34 7l17.32 10M3.6 10.5l4.1-1.1-1.1-4.1m13.8 8.2-4.1 1.1 1.1 4.1M3.34 17 20.66 7M3.6 13.5l4.1 1.1-1.1 4.1m13.8-8.2-4.1-1.1 1.1-4.1"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+ <symbol id="save" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+ <symbol id="mouse" viewBox="0 0 24 24"><rect x="5.5" y="1.7" width="13" height="20.6" rx="6.5"/><path d="M12 6v4"/></symbol>
+ <symbol id="spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0q1.4 11 10 12-8.6 1-10 12Q10.6 13 2 12 10.6 11 12 0"/></symbol>
+</defs></svg>
+<main>
+ <div id="stage">
+   <img id="night" src="night.webp" alt="漫天飞雪中，挂满红丝绒蝴蝶结和金色灯串的圣诞树俯瞰着山谷里的小镇。" fetchpriority="high">
+   <button id="star" aria-label="点亮树顶星，洒落星光" title="点亮树顶星"></button>
+   <div id="frames"></div>
+   <button id="apple" aria-label="摘一颗平安果，打开圣诞贺卡">
+    <img id="fruit" src="apple.webp" alt="">
+    <span>摘颗平安果<svg viewBox="0 0 56 18" aria-hidden="true"><path d="M1 14Q33 20 51 4"/><circle cx="51" cy="4" r="2.3" fill="currentColor"/></svg></span>
+   </button>
+ </div>
+ <canvas id="magic" aria-hidden="true"></canvas>
+ <header>
+  <div class="brand">
+   <svg viewBox="0 0 42 46" aria-hidden="true"><path fill="currentColor" stroke="none" d="m21 0 1.4 4.4 4.6.1-3.8 2.8 1.5 4.5-3.7-2.7-3.7 2.7 1.5-4.5L15 4.5l4.6-.1Z"/>
+    <path d="M19.5 12Q16 19 10 21q4 1 7 0Q12 28 6 29q4 2 8 1Q10 35 3 37q17 5 36-2-6-2-10-7 3 0 6-1-6-2-10-7 3 0 6-2-4-1-8-6m-2 27v5M11 26q9-1 15-5m-12 9q6 0 15-4M5 13v5m-2.5-2.5h5m29 4v6m-3-3h6"/></svg>
+   圣诞树下
+  </div>
+  <div class="tools">
+   <button class="glass round" id="flakes" aria-label="飘雪" title="暂停飘雪" aria-pressed="true"><svg><use href="#snowflake"/></svg></button>
+   <button class="glass round" id="fullscreen" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button>
+   <button class="glass" id="guide"><svg><use href="#book"/></svg>互动指南</button>
+  </div>
+ </header>
+ <section class="greeting" lang="en">
+  <div class="date"><i></i>DECEMBER &nbsp;24 · 25<i></i></div>
+  <h1><span>Merry</span> <span>Christmas</span>
+   <svg class="glint g1"><use href="#spark"/></svg><svg class="glint g2"><use href="#spark"/></svg>
+   <svg class="glint g3"><use href="#spark"/></svg><svg class="glint g4"><use href="#spark"/></svg>
+  </h1>
+  <p>May your days be merry and bright.</p>
+ </section>
+ <div class="actions">
+   <button class="gold" id="gesture" aria-pressed="false"><svg><use href="#camera"/></svg><span>开启手势</span></button>
+   <button class="glass" id="add"><svg><use href="#picture"/></svg>挂上照片</button>
+   <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" multiple hidden>
+ </div>
+ <div id="hint"><svg><use href="#mouse"/></svg><span>移动鼠标，唤醒枝头星光</span></div>
+ <div id="cam" hidden><video autoplay muted playsinline></video><span></span><button class="round" aria-label="关闭摄像头"><svg><use href="#close"/></svg></button></div>
+ <div id="toast" role="status"></div>
+</main>
+<dialog id="help" aria-labelledby="guideTitle">
+ <button class="round dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button>
+ <h2 id="guideTitle">互动指南</h2>
+ <p class="intro">在树上滑动或移动鼠标，点一下树顶星，看看会发生什么。</p>
+ <dl><dt>张开手掌</dt><dd>点亮整棵树，左右上下挥动，牵引光带。</dd>
+ <dt>握紧拳头</dt><dd>让灯光渐暗，收拢散落的星光。</dd>
+ <dt>两指捏合</dt><dd>拇指和食指轻捏，摘下平安果。也可以直接点击红苹果。</dd>
+ <dt>挂上照片</dt><dd>最多挂 6 张。点击照片可看大图、取下或用它制作贺卡。</dd></dl>
+ <p class="privacy">点击「开启手势」才会申请摄像头。画面和照片只在本机处理，刷新后照片会清空。请先保存喜欢的贺卡。</p>
+ <button class="gold dismiss">去点亮圣诞树</button>
+</dialog>
+<dialog id="viewer" aria-label="照片">
+ <button class="round dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button>
+ <img alt="我的圣诞照片">
+ <div class="row"><button id="remove" class="glass">取下照片</button><button id="make" class="gold">制作贺卡</button></div>
+</dialog>
+<dialog id="card" aria-label="圣诞祝福卡">
+ <button class="round dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button>
+ <img alt="圣诞贺卡">
+ <div class="row"><button id="next" class="glass">换句祝福</button><a class="gold" id="download" download="Merry-Christmas.jpg"><svg><use href="#save"/></svg>保存贺卡</a></div>
+</dialog>
+<script src="hands.js"></script>
+<script src="tree.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
