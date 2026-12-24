@@ -11,24 +11,57 @@
     return straight.length >= 3 ? 'open' : 'move';
   }
 
-  async function loadDetector() {
+  async function loadDetector(signal,progress) {
     const blobs = [];
-    function asset(name, type) {
-      if (!window.HAND_ASSETS) return './vision/' + name;
-      const raw = atob(window.HAND_ASSETS[name]);
-      const bytes = new Uint8Array(raw.length);
-      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    let loaded=0;
+    async function part(path) {
+      for(let retry=0;retry<3;retry++){
+        signal?.throwIfAborted();
+        const controller=new AbortController();
+        const cancel=()=>controller.abort();
+        signal?.addEventListener('abort',cancel);
+        const timeout=setTimeout(cancel,30000);
+        try{
+          const r=await fetch(path,{signal:controller.signal});
+          if(!r.ok)throw Error('Network '+r.status);
+          const bytes=await r.arrayBuffer();
+          progress?.(++loaded);
+          return bytes;
+        }catch(e){
+          if(signal?.aborted||retry===2)throw e;
+        }finally{
+          clearTimeout(timeout);
+          signal?.removeEventListener('abort',cancel);
+        }
+      }
+    }
+    async function asset(name, type, count) {
+      let bytes;
+      if(window.HAND_ASSETS){
+        const raw=atob(window.HAND_ASSETS[name]);
+        bytes=new Uint8Array(raw.length);
+        for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+      }else if(count && window.DecompressionStream){
+        const parts=await Promise.all(Array.from({length:count},(_,i)=>part('./vision/'+name+'.'+i+'.bin')));
+        bytes=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      }else return './vision/'+name;
+      signal?.throwIfAborted();
       const url = URL.createObjectURL(new Blob([bytes], { type }));
       blobs.push(url);
       return url;
     }
     try {
-      const { HandLandmarker } = await import(asset('vision_bundle.mjs', 'text/javascript'));
+      const [{ HandLandmarker },wasmLoaderPath,wasmBinaryPath,modelAssetPath]=await Promise.all([
+        asset('vision_bundle.mjs','text/javascript').then(src=>import(src)),
+        asset('vision_wasm_internal.js','text/javascript'),
+        asset('vision_wasm_internal.wasm','application/wasm',4),
+        asset('hand_landmarker.task','application/octet-stream',8)
+      ]);
+      signal?.throwIfAborted();
       return await HandLandmarker.createFromOptions({
-        wasmLoaderPath: asset('vision_wasm_internal.js', 'text/javascript'),
-        wasmBinaryPath: asset('vision_wasm_internal.wasm', 'application/wasm')
+        wasmLoaderPath,wasmBinaryPath
       }, {
-        baseOptions: { modelAssetPath: asset('hand_landmarker.task', 'application/octet-stream') },
+        baseOptions: {modelAssetPath},
         runningMode: 'VIDEO',
         numHands: 1
       });
@@ -37,8 +70,8 @@
     }
   }
 
-  window.startHands = async (video, onFrame, onError = console.error) => {
-    const detector = await loadDetector();
+  window.startHands = async (video, onFrame, onError = console.error,signal,progress) => {
+    const detector = await loadDetector(signal,progress);
     let frame, stopped = false, lastTime = -1, lastScan = -Infinity;
     let previous, pose = 'move';
     function stop() {

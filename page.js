@@ -30,9 +30,10 @@ document.onfullscreenchange=()=>{
 };
 
 const inside=$('#inside'), apple=$('#apple');
-let session=0, stream, stopHands, pinching=false, palmX, held, delayUntil=0;
+let session=0, stream, stopHands, loading, pinching=false, palmX, held, delayUntil=0;
 function off(){
   session++;
+  loading?.abort();loading=null;
   clearTimeout(timer);
   $('#toast').classList.remove('on');
   stopHands?.();stopHands=null;
@@ -111,8 +112,11 @@ toggle.onclick=async()=>{
     video.srcObject=stream;
     await video.play();
     if(session!==id)return;
+    loading=new AbortController();
     const stop=await window.startHands(video,hand=>{if(session===id)trackHand(hand)},()=>{
       if(session===id){off();notify('手势识别已中断，可以重新开启或触摸圣诞树。')}
+    },loading.signal,n=>{
+      if(session===id)$('#cam span').textContent=n===12?'正在点亮…':'加载手势 '+n+'/12';
     });
     if(session!==id)stop();
     else{stopHands=stop;notify('张掌点灯，移动光点到苹果或树枝，拇指和食指捏合。',5200)}
