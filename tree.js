@@ -29,7 +29,7 @@ function layout(){
   Object.assign(stage.style,{left:left+'px',top:topY+'px',width:sw+'px',height:sh+'px'});
   starX=left+sw*.7237; starY=topY+sh*.094;
   px=tx=starX; py=ty=starY;
-  $('#hint span').textContent=fine.matches&&!vertical?'移动鼠标，唤醒枝头星光':'轻触树顶星，或摘下红色平安果';
+  $('#hint span').textContent=vertical?'点树枝挂照片 · 点苹果收祝福':'点夜空看流星，点树枝挂照片';
   if(!vertical && sh<h) $('#night').style.maskImage='linear-gradient(transparent,#000 5%,#000 93%,transparent)';
   else $('#night').style.removeProperty('mask-image');
 }
@@ -95,15 +95,16 @@ $('#star').onclick=lightStar;
 $('main').onpointermove=e=>{
   if($('#cam').hidden)aim(e.clientX,e.clientY);
 };
-$('main').onpointerdown=e=>{
-  if(e.target.closest('button')||!$('#cam').hidden)return;
-  aim(e.clientX,e.clientY);burst(tx,ty);
-  if(Math.abs(tx-starX)<sw*.23)lightStar();
+$('main').onclick=e=>{
+  if(e.target.closest('button,#cam'))return;
+  const x=e.clientX,y=e.clientY,u=(x-left)/sw,v=(y-topY)/sh;
+  if(v>=.84&&v<.92&&u>.575&&u<.89){burst(x,y,64);openCard();return}
+  startEffect(v>=.88?'snow':u<.48&&v>.68?'town':v>.68?'snow':'sky',x,y);
 };
 let then=0;
 function animate(now){
   requestAnimationFrame(animate);
-  if(document.hidden || now-then<(reduced.matches?80:16))return;
+  if(document.hidden || $('#inside').open || now-then<(reduced.matches?80:16))return;
   const dt=Math.min(.05,(now-then)/1000);then=now;
   const t=reduced.matches?0:now/1000, active=clamp(2.6-(now-lastTouch)/1000);
   const open=state==='open'&&active>0, fist=state==='fist'&&active>0;
@@ -169,6 +170,7 @@ function animate(now){
     if(s.d>.87)glow(white,x,y,r*4,.18+.1*Math.sin(s.a+t));
     else{ctx.globalAlpha=.31+.24*Math.sin(s.a+t*.9);ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill()}
   }
+  drawEffects(now);
   ctx.globalAlpha=1;
 }
 let snowing=true;

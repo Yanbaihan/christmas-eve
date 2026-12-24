@@ -1,0 +1,46 @@
+#card{--paper:min(83vw,53dvh,535px);width:min(92vw,620px);max-height:99dvh;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;text-align:center}
+#card::backdrop{background:#000916b0;backdrop-filter:blur(10px)}
+#card .dismiss{top:-5px;right:0;z-index:5;border:1px solid #f9d19796}
+@media(max-width:610px) and (min-height:650px){#card .dismiss{top:-52px}}
+#stationery{position:relative;width:100%;height:calc(var(--paper)*1.333333);display:grid;place-items:center}
+#note{position:relative;width:var(--paper);visibility:hidden;touch-action:pan-y;box-shadow:0 22px 75px #0009,1px 2px #d5b782,2px 4px #a6774c}
+#card #note img{width:100%;max-width:none;max-height:none;border-radius:2px;cursor:pointer;aspect-ratio:3/4;-webkit-touch-callout:default}
+#pet{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%}
+#pet i{font:normal clamp(14px,2.6vh,26px) Georgia,serif;color:#b21f2c;position:absolute;text-shadow:0 1px 5px #fff;pointer-events:none}
+#cardTip{letter-spacing:.08em;color:#fff0d5;font-size:14px;margin:2.2vh 0 0;text-shadow:0 1px 5px #021421}
+#card:not(.unsealed) #cardTip{position:absolute;top:calc(50% + min(28vw,25.5dvh,175px) + 19px);width:100%;margin:0}
+#card:not(.unsealed) .row{display:none}
+#card .row{padding:1.6vh 0 0}
+#seal{position:absolute;width:min(85vw,77dvh,534px);aspect-ratio:1.53;display:block;background:linear-gradient(130deg,#40121a,#791721 53%,#41090d);border-radius:5px;perspective:1300px;box-shadow:0 26px 60px #040407bb,0 2px 1px #4f0b16;container-type:inline-size;color:#ffd894}
+#seal:before,#seal:after,.folds,.folds:after,.flap,.flap:before,.flap:after{content:'';position:absolute;inset:0;border-radius:inherit}
+#seal:before{background:linear-gradient(110deg,#c03641,#81111b 55%,#a9272c);clip-path:polygon(0 0,51% 56%,100% 0,100% 100%,0 100%)}
+.folds{filter:drop-shadow(0 -4px 6px #38050e66)}
+.folds:after{background:linear-gradient(160deg,#c84742,#9b1e29 66%,#750f1c);clip-path:polygon(0 100%,50% 43%,100% 100%)}
+#seal:after{inset:4%;border:1px solid #ffd09776;pointer-events:none}
+.flap{filter:drop-shadow(0 8px 6px #37051680);transform-origin:top;z-index:1;backface-visibility:hidden}
+.flap:before,.flap:after{clip-path:polygon(0 0,100% 0,50% 59%)}
+.flap:before{background:#f2bd72}
+.flap:after{bottom:2px;background:repeating-linear-gradient(30deg,#fff0b806 0 1px,transparent 1px 3px),linear-gradient(155deg,#bd3742,#891826 47%,#650c16)}
+.flap span{position:absolute;top:7%;left:0;width:100%;font:400 11cqw/1.5 Letter,serif;text-shadow:0 2px 2px #4a0c15;z-index:1;transform:rotate(-5deg)}
+.wax{position:absolute;z-index:2;top:56%;left:50%;width:19%;aspect-ratio:1;display:grid;place-items:center;border-radius:51% 49% 55% 45% / 54% 49% 50% 46%;transform:translate(-50%,-50%);box-shadow:0 .8cqw 1.2cqw #3d0a0b9e,inset .5cqw .7cqw .8cqw #ffaf689c,inset -.4cqw -.7cqw .5cqw #5f0e12;background:radial-gradient(at 32% 15%,#ff8060,#b4151f 48%,#840611);transition:scale .25s;transform-origin:0 0}
+.wax:before{content:'';position:absolute;inset:10%;border-radius:50%;box-shadow:inset 1px 2px 3px #630611,0 1px 3px #ffb49c;border:1px solid #ee9b5c}
+.wax svg{width:57%;height:57%;filter:drop-shadow(0 2px 1px #780819);stroke-width:1.2}
+#seal:hover .wax{scale:1.09}
+#seal:focus-visible{outline-color:#ffd993;outline-width:1px}
+#pet:focus-visible{outline-color:#9f5924;outline-width:2px}
+#card.unsealed #seal{animation:mail-drop .7s .48s both;pointer-events:none}
+#card.unsealed .wax{animation:unseal .28s both}
+#card.unsealed .flap{animation:lift .62s .14s both}
+#card.unsealed #note{visibility:visible;animation:unfold 1.15s both}
+#card.unsealed .row,#card.unsealed #cardTip{animation:appear .4s .86s both}
+@keyframes unseal{to{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+@keyframes lift{to{transform:rotateX(174deg)}}
+@keyframes mail-drop{to{opacity:0;visibility:hidden;transform:translateY(48%) scale(.88) rotate(7deg)}}
+@keyframes unfold{0%,35%{transform:scale(.54);opacity:0}70%{transform:translateY(-7%) scale(.9);opacity:1}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){#card.unsealed #seal{display:none}}
+@media(max-height:550px){
+  #card{--paper:min(82vw,48dvh)}
+  #card .row>*{height:37px}
+  #card .row{padding-top:6px}
+  #cardTip{margin-top:6px}
+}

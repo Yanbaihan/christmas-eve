@@ -8,12 +8,13 @@
 <meta name="description" content="点亮圣诞树，挂上照片，摘一颗藏着英文祝福的平安果。">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="letter.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
 <defs>
  <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="13.5" height="14" rx="3"/><path d="m15.5 10 5-3.2q1.5-1 1.5.8v8.8q0 1.8-1.5.8l-5-3.2Z"/></symbol>
- <symbol id="picture" viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="18" rx="3"/><circle cx="8.2" cy="8.6" r="1.7"/><path d="m3 17 4-4 4 4 5-6 5 5"/></symbol>
+ <symbol id="turn" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
  <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
  <symbol id="snowflake" viewBox="0 0 24 24"><path d="M12 2v20m-3-18 3 3 3-3m0 16-3-3-3 3M3.34 7l17.32 10M3.6 10.5l4.1-1.1-1.1-4.1m13.8 8.2-4.1 1.1 1.1 4.1M3.34 17 20.66 7M3.6 13.5l4.1 1.1-1.1 4.1m13.8-8.2-4.1-1.1 1.1-4.1"/></symbol>
@@ -26,6 +27,7 @@
 <main>
  <div id="stage">
    <img id="night" src="night.webp" alt="漫天飞雪中，挂满红丝绒蝴蝶结和金色灯串的圣诞树俯瞰着山谷里的小镇。" fetchpriority="high">
+   <button id="branches" aria-label="进入树内，转动选择照片挂饰"></button>
    <button id="star" aria-label="点亮树顶星，洒落星光" title="点亮树顶星"></button>
    <div id="frames"></div>
    <button id="apple" aria-label="摘一颗平安果，打开圣诞贺卡">
@@ -56,23 +58,36 @@
  </section>
  <div class="actions">
    <button class="gold" id="gesture" aria-pressed="false"><svg><use href="#camera"/></svg><span>开启手势</span></button>
-   <button class="glass" id="add"><svg><use href="#picture"/></svg>挂上照片</button>
-   <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" multiple hidden>
  </div>
- <div id="hint"><svg><use href="#mouse"/></svg><span>移动鼠标，唤醒枝头星光</span></div>
+ <div id="hint"><svg><use href="#mouse"/></svg><span>点夜空看流星，点树枝挂照片</span></div>
  <div id="cam" hidden><video autoplay muted playsinline></video><span></span><button class="round" aria-label="关闭摄像头"><svg><use href="#close"/></svg></button></div>
  <div id="toast" role="status"></div>
 </main>
 <dialog id="help" aria-labelledby="guideTitle">
  <button class="round dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button>
  <h2 id="guideTitle">互动指南</h2>
- <p class="intro">在树上滑动或移动鼠标，点一下树顶星，看看会发生什么。</p>
- <dl><dt>张开手掌</dt><dd>点亮整棵树，左右上下挥动，牵引光带。</dd>
- <dt>握紧拳头</dt><dd>让灯光渐暗，收拢散落的星光。</dd>
- <dt>两指捏合</dt><dd>拇指和食指轻捏，摘下平安果。也可以直接点击红苹果。</dd>
- <dt>挂上照片</dt><dd>最多挂 6 张。点击照片可看大图、取下或用它制作贺卡。</dd></dl>
+ <p class="intro">点夜空看流星，点小镇放烟火，点雪地扬起雪花。点树顶星，金色光带会绕树而下。</p>
+ <dl><dt>走进树里</dt><dd>点树枝，左右拖动旋转。点空吊坠选照片，最多 8 张。点照片能放大、取下或制作贺卡。</dd>
+ <dt>摘平安果</dt><dd>点红苹果，揭开信封上的火漆。轻点贺卡换一句祝福，摸摸小猫还有惊喜。</dd>
+ <dt>开启手势</dt><dd>张掌点亮树灯，握拳收光。移动手掌，把光点对准苹果或树枝，拇指和食指捏合就能摘果或进入树内。</dd>
+ <dt>挥动手掌</dt><dd>在树内左右挥手旋转，在贺卡里挥手换祝福。握拳稍作停留即可返回。</dd></dl>
  <p class="privacy">点击「开启手势」才会申请摄像头。画面和照片只在本机处理，刷新后照片会清空。请先保存喜欢的贺卡。</p>
  <button class="gold dismiss">去点亮圣诞树</button>
+</dialog>
+<dialog id="inside" aria-labelledby="memoryTitle">
+ <div id="panorama"><div id="forest"></div><div id="ornaments"></div></div>
+ <div class="shade"></div>
+ <button class="round glass dismiss" aria-label="返回圣诞树"><svg><use href="#close"/></svg></button>
+ <div class="memory">
+  <h2 id="memoryTitle" lang="en">Christmas Memories</h2>
+  <p id="instruction" role="status">左右拖动旋转，点空吊坠选照片</p>
+ </div>
+ <div class="turns">
+  <button class="round glass" id="prevSlot" aria-label="转到前一枝"><svg><use href="#turn"/></svg></button>
+  <div id="places"></div>
+  <button class="round glass" id="nextSlot" aria-label="转到下一枝"><svg><use href="#turn"/></svg></button>
+ </div>
+ <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" multiple hidden>
 </dialog>
 <dialog id="viewer" aria-label="照片">
  <button class="round dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button>
@@ -82,10 +97,16 @@
 <dialog id="card" aria-label="圣诞祝福卡">
  <button class="round dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button>
  <img alt="圣诞贺卡">
+ <p id="cardTip" hidden>左右挥手换祝福，握拳返回</p>
  <div class="row"><button id="next" class="glass">换句祝福</button><a class="gold" id="download" download="Merry-Christmas.jpg"><svg><use href="#save"/></svg>保存贺卡</a></div>
 </dialog>
+<img hidden id="paper" alt="" fetchpriority="low" src="paper.webp">
+<img hidden id="kitten" alt="" fetchpriority="low" src="kitten.webp">
 <script src="hands.js"></script>
 <script src="tree.js"></script>
+<script src="sky.js"></script>
 <script src="page.js"></script>
+<script src="inside.js"></script>
+<script src="letter.js"></script>
 </body>
 </html>
