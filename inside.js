@@ -7,7 +7,7 @@ slots.forEach((_,index)=>{
   const b=document.createElement('button');
   b.className='bauble';
   b.innerHTML='<i></i><span>+</span>';
-  b.onclick=()=>{
+  function choose(){
     if(moving||busy)return;
     const found=photos.find(p=>p.index===index);
     if(found)found.b.click();
@@ -16,6 +16,15 @@ slots.forEach((_,index)=>{
       rotateBranch(Math.round(wrap(index-Math.round(destination)+4)-4));
       $('#files').click();
     }
+  }
+  let tapTime=-1000;
+  b.onpointerup=e=>{
+    if(e.pointerType!=='touch'||!e.isPrimary||moving)return;
+    tapTime=performance.now();
+    choose();
+  };
+  b.onclick=e=>{
+    if(!e.detail||performance.now()-tapTime>500)choose();
   };
   pendants.appendChild(b);
   baubles.push(b);
